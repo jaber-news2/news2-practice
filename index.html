@@ -1,0 +1,334 @@
+<!-- test -->
+<p>x</p><!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEWS2 Scoring Practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday clinical training: calm, exact, encouraging
+   IDEA the paper NEWS2 chart itself: each vital sign is a row of coloured range bands you place the value in
+   PICTURE the live scoring grid beside the bedside observation card, marked right or wrong after checking
+   COLOUR chart navy ground band, white sheet, the chart's own score colours (yellow, orange, red) as the working colours
+   TYPE Public Sans 800 for titles and numbers, Public Sans for text
+   LAYOUT laptop: navy band with title and session tally, then patient card left and chart grid right; phone: patient, grid, answer */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1626);--ink:light-dark(#14203a,#e8edf6);--mut:light-dark(#5a6680,#9aa8c2);--navy:#1f3864;--line:light-dark(#d5dbe6,#2a3a58);--panel:light-dark(#f3f6fb,#152238);--s0:light-dark(#ffffff,#1b2a44);--s1:#fbeea0;--s2:#f8c98c;--s3:#f4a3a3;--ok:light-dark(#1d7a44,#5fd48f);--bad:light-dark(#b00000,#ff8a8a);--sel:light-dark(#1f3864,#8fb4ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.08;margin:0}
+.band{padding:clamp(20px,3vw,36px) max(4vw,16px)}
+.top{background:var(--navy);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;align-items:end}
+.top h1{font-size:clamp(30px,4vw,44px)}
+.top p{margin:6px 0 0;color:#c9d6f0;max-width:60ch}
+.tally{display:flex;flex-wrap:wrap;gap:8px 22px}
+.tally div{white-space:nowrap}.tally b{display:block;font-size:26px;font-weight:800;line-height:1.1}.tally span{font-size:13px;color:#c9d6f0}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;grid-column:1/-1}
+.tabs button,.btn{font:inherit;font-weight:600;border-radius:8px;min-height:44px;padding:8px 16px;cursor:pointer;border:1px solid transparent}
+.tabs button{background:transparent;color:#fff;border-color:#5c76a8}.tabs button[aria-pressed=true]{background:#fff;color:var(--navy)}
+.wrap{max-width:1240px;margin:0 auto}
+.main{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.pt h2{font-size:22px}.pt .ctx{color:var(--mut);margin:4px 0 12px}
+.obs{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0}
+.obs dt{color:var(--mut);font-size:14px;white-space:nowrap}.obs dd{margin:0;font-weight:600}
+.hist{margin:12px 0 14px;padding:12px 14px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
+.hist h3{font-size:13px;font-weight:600;color:var(--mut);letter-spacing:0;margin:0 0 4px}
+.hist p{margin:0;font-weight:600;font-size:17px;line-height:1.35}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pills:empty{display:none}
+.pills span{background:#ffd9b0;color:#14203a;font-weight:800;border-radius:14px;padding:4px 12px;font-size:15px;line-height:1.3}
+.flag{margin-top:14px;border-radius:8px;padding:10px 12px;font-size:15px;border:1px solid var(--line);display:flex;gap:10px;align-items:center;font-weight:600}
+.flag i{flex:none;width:22px;height:22px;border:2px solid var(--ink);border-radius:3px;font-style:normal;display:grid;place-items:center;font-weight:800;line-height:1}
+.flag.on{border:2px solid var(--navy);background:light-dark(#e7eefc,#1d2f52)}
+.story{margin:12px 0 0;font-size:15px}
+.opts{display:flex;gap:8px;align-items:center;margin-top:14px;font-size:14px;color:var(--mut)}
+.opts input{width:20px;height:20px}
+.grid{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr) 46px;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .lab{font-weight:600;font-size:15px}.row .lab small{display:block;color:var(--mut);font-weight:400;font-size:13px}
+.ch{display:flex;flex-wrap:wrap;gap:6px}
+.ch button{font:inherit;font-size:14px;min-height:40px;min-width:44px;padding:6px 10px;border-radius:6px;border:1px solid light-dark(#b9c2d3,#3a4c6e);color:#14203a;cursor:pointer;white-space:nowrap}
+.ch button[data-s="0"]{background:var(--s0);color:var(--ink)}.ch button[data-s="1"]{background:var(--s1)}.ch button[data-s="2"]{background:var(--s2)}.ch button[data-s="3"]{background:var(--s3)}
+.ch button[aria-pressed=true]{outline:3px solid var(--sel);outline-offset:1px;font-weight:800}
+.ch button.right{outline:3px solid var(--ok);outline-offset:1px}
+.ch button:focus-visible,.btn:focus-visible,.tabs button:focus-visible,input:focus-visible{outline:3px solid #ff7a1a;outline-offset:2px}
+.mark{font-weight:800;text-align:center;font-size:18px}.mark.ok{color:var(--ok)}.mark.no{color:var(--bad)}
+.scale{display:flex;gap:6px;margin-bottom:6px}.scale button{min-height:36px;font-size:13px;background:transparent;color:var(--ink)}.scale button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.ans{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px 24px;align-items:center;margin-top:18px}
+.ans label{font-weight:600}
+#total{font:800 22px "Public Sans",sans-serif;width:96px;min-height:48px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.bands{display:flex;flex-wrap:wrap;gap:8px}
+.bands button{font:inherit;font-size:15px;min-height:48px;padding:6px 14px;border-radius:8px;border:1px solid light-dark(#b9c2d3,#3a4c6e);cursor:pointer;color:#14203a;text-align:left}
+.bands button[aria-pressed=true]{outline:3px solid var(--sel);outline-offset:1px;font-weight:800}
+.bands button.right{outline:3px solid var(--ok);outline-offset:1px}
+.b0{background:var(--s0);color:var(--ink)!important}.b1{background:var(--s1)}.b2{background:var(--s2)}.b3{background:var(--s3)}
+.act{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn.pri{background:var(--navy);color:#fff}.btn.sec{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+#fb{margin-top:22px}
+.res{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:start;border-radius:12px;padding:18px;border:1px solid var(--line)}
+.res .big{font-size:56px;font-weight:800;line-height:1;text-align:center;min-width:86px;border-radius:10px;padding:12px 8px;color:#14203a}
+.res h3{font-size:22px;margin-bottom:6px}
+.res ul{margin:8px 0 0;padding-left:20px}.res li{margin:3px 0}
+.proto{margin:12px 0 0;padding:12px 14px;border-radius:8px;background:var(--panel);font-size:15px}
+.proto ol{margin:6px 0 0;padding-left:20px}
+.teach{margin-top:12px;padding:12px 14px;border-left:0;border-radius:8px;background:light-dark(#fff6e0,#2c2614);font-size:15px}
+details{margin-top:28px;border-top:1px solid var(--line);padding-top:14px}
+summary{font-weight:800;font-size:18px;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:10px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:center;vertical-align:middle}
+th{background:var(--navy);color:#fff}td:first-child{text-align:left;font-weight:600}
+td.c1{background:var(--s1);color:#14203a}td.c2{background:var(--s2);color:#14203a}td.c3{background:var(--s3);color:#14203a}
+.esc td{text-align:left}.esc td ol{margin:0;padding-left:18px}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.top{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr) 36px}.row>div:nth-child(2){grid-column:1/-1;grid-row:2}.row>div:nth-child(3){grid-column:2;grid-row:1}.ans{grid-template-columns:minmax(0,1fr)}.res{grid-template-columns:minmax(0,1fr)}.res .big{justify-self:start}}
+@media(prefers-reduced-motion:no-preference){#fb>*{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div>
+    <h1>NEWS2 scoring practice</h1>
+    <p>Score each vital sign the way you would on the chart, add the total, then choose the response. Ward 28 protocol.</p>
+  </div>
+  <div class="tally" aria-live="polite">
+    <div><b id="tDone">0</b><span>patients scored</span></div>
+    <div><b id="tPct">–</b><span>fully correct</span></div>
+    <div><b id="tStreak">0</b><span>streak</span></div>
+    <div><b id="tMiss">–</b><span>most missed</span></div>
+  </div>
+  <div class="tabs" role="group" aria-label="Practice mode">
+    <button id="mRand" aria-pressed="true">Random patients</button>
+    <button id="mTeach" aria-pressed="false">Teaching cases</button>
+  </div>
+</header>
+
+<main class="band"><div class="wrap">
+  <div class="main">
+    <section class="card pt" aria-label="Patient">
+      <h2 id="ptTitle"></h2>
+      <div class="hist"><h3>History</h3><p id="ptCtx"></p><div class="pills" id="pills"></div></div>
+      <dl class="obs" id="obs"></dl>
+      <div class="flag" id="flag"></div>
+      <p class="story" id="story"></p>
+      <label class="opts"><input type="checkbox" id="hard"> Hard mode: hide the ranges, score 0 to 3 only</label>
+    </section>
+
+    <section aria-label="Scoring">
+      <div class="grid" id="grid"></div>
+      <div class="ans">
+        <label for="total">NEWS2 total</label>
+        <input id="total" type="number" inputmode="numeric" min="0" max="20" placeholder="?">
+        <span style="font-weight:600">Response</span>
+        <div class="bands" id="bands" role="group" aria-label="Response">
+          <button class="b0" data-b="0">0 · Routine<br><small>12-hourly</small></button>
+          <button class="b1" data-b="1">1 – 4 · Low<br><small>4–6-hourly</small></button>
+          <button class="b2" data-b="2">Urgent<br><small>5–6 or a single 3</small></button>
+          <button class="b3" data-b="3">Emergency<br><small>7 or more</small></button>
+        </div>
+      </div>
+      <div class="act">
+        <button class="btn pri" id="check">Check my answers</button>
+        <button class="btn sec" id="next">Next patient</button>
+      </div>
+      <div id="fb" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <details>
+    <summary>Scoring table and escalation protocol</summary>
+    <div class="scroll"><table>
+      <thead><tr><th>Parameter</th><th>3</th><th>2</th><th>1</th><th>0</th><th>1</th><th>2</th><th>3</th></tr></thead>
+      <tbody>
+      <tr><td>Respiratory rate</td><td class="c3">≥ 25</td><td class="c2">21 – 24</td><td></td><td>12 – 20</td><td class="c1">9 – 11</td><td></td><td class="c3">≤ 8</td></tr>
+      <tr><td>SpO₂ Scale 1 (%)</td><td></td><td></td><td></td><td>≥ 96</td><td class="c1">94 – 95</td><td class="c2">92 – 93</td><td class="c3">≤ 91</td></tr>
+      <tr><td>SpO₂ Scale 2 (%)</td><td class="c3">≥ 97 on O₂</td><td class="c2">95 – 96 on O₂</td><td class="c1">93 – 94 on O₂</td><td>88 – 92, or ≥ 93 on air</td><td class="c1">86 – 87</td><td class="c2">84 – 85</td><td class="c3">≤ 83</td></tr>
+      <tr><td>Air or oxygen?</td><td></td><td class="c2">Oxygen</td><td></td><td>Air</td><td></td><td></td><td></td></tr>
+      <tr><td>Systolic BP</td><td class="c3">≥ 220</td><td></td><td></td><td>111 – 219</td><td class="c1">101 – 110</td><td class="c2">91 – 100</td><td class="c3">≤ 90</td></tr>
+      <tr><td>Pulse</td><td class="c3">≥ 131</td><td class="c2">111 – 130</td><td class="c1">91 – 110</td><td>51 – 90</td><td class="c1">41 – 50</td><td></td><td class="c3">≤ 40</td></tr>
+      <tr><td>Consciousness</td><td></td><td></td><td></td><td>Alert</td><td></td><td></td><td class="c3">C, V, P or U</td></tr>
+      <tr><td>Temperature (°C)</td><td></td><td class="c2">≥ 39.1</td><td class="c1">38.1 – 39.0</td><td>36.1 – 38.0</td><td class="c1">35.1 – 36.0</td><td></td><td class="c3">≤ 35.0</td></tr>
+      </tbody></table></div>
+    <div class="scroll"><table class="esc">
+      <thead><tr><th>Score</th><th>Monitoring</th><th>What to do</th></tr></thead>
+      <tbody id="escBody"></tbody></table></div>
+    <p class="note">Clinical concern overrides the score: any concern from the nurse, the patient or the family is escalated to the assistant registrar or above, whatever the NEWS2 score. If a plan is documented in the notes (HIS), follow it; escalate again if the patient deteriorates further.</p>
+  </details>
+  <p class="note">All patients on this page are made up for practice. Scoring values from the Royal College of Physicians NEWS2 (2017); escalation steps from the Ward 28 pilot protocol.</p>
+</div></main>
+
+<script>
+{
+const P=[
+ {k:"rr",lab:"Respiratory rate",u:"/min",b:[["≥ 25",3],["21 – 24",2],["12 – 20",0],["9 – 11",1],["≤ 8",3]]},
+ {k:"spo2",lab:"SpO₂",u:"%",s1:[["≥ 96",0],["94 – 95",1],["92 – 93",2],["≤ 91",3]],s2:[["≥ 97 on O₂",3],["95 – 96 on O₂",2],["93 – 94 on O₂",1],["≥ 93 on air",0],["88 – 92",0],["86 – 87",1],["84 – 85",2],["≤ 83",3]]},
+ {k:"o2",lab:"Air or oxygen?",b:[["Air",0],["Oxygen",2]]},
+ {k:"sbp",lab:"Systolic BP",u:"mmHg",b:[["≥ 220",3],["111 – 219",0],["101 – 110",1],["91 – 100",2],["≤ 90",3]]},
+ {k:"hr",lab:"Pulse",u:"/min",b:[["≥ 131",3],["111 – 130",2],["91 – 110",1],["51 – 90",0],["41 – 50",1],["≤ 40",3]]},
+ {k:"cons",lab:"Consciousness",b:[["Alert",0],["New confusion",3],["Voice",3],["Pain",3],["Unresponsive",3]]},
+ {k:"temp",lab:"Temperature",u:"°C",b:[["≥ 39.1",2],["38.1 – 39.0",1],["36.1 – 38.0",0],["35.1 – 36.0",1],["≤ 35.0",3]]}
+];
+const BANDS=["Routine (0)","Low (1 – 4)","Urgent","Emergency (7 or more)"];
+const PROTO=[
+ {mon:"Every 12 hours",who:"Ward nurse",steps:["Routine monitoring."]},
+ {mon:"Every 4 – 6 hours",who:"Ward nurse",steps:["Nursing assessment, and decide whether to increase monitoring frequency or escalate."]},
+ {mon:"Hourly",who:"Urgent review by the assistant registrar or above within 30 minutes",steps:["The assistant registrar or above reviews the patient.","The assistant registrar MUST inform the on-call registrar or senior registrar and document their plan in the notes.","ICU is involved only on the registrar’s or senior registrar’s instruction.","The nurse calls the assistant registrar; no reply within 30 minutes: the nurse escalates to the registrar or senior registrar.","Vital signs deteriorate further (NEWS2 7 or more): escalate to the red emergency response."]},
+ {mon:"Continuous, or as per doctor’s orders",who:"The assistant registrar or above attends in person within 15 minutes; phone advice alone is not enough (the limit does not apply to ICU)",steps:["Nurse calls the assistant registrar immediately, stating the NEWS2 score.","Nurse stays with the patient; observations at least every 15 minutes until a doctor arrives.","No assistant registrar or above within 15 minutes: the nurse in charge MUST call the on-call senior registrar; if still no response, the nurse in charge contacts the on-call specialist or consultant.","ICU on-call is called only by the assistant registrar or above, never by trainees or nurses.","Arrest or about to arrest: activate Code Blue immediately."]}
+];
+const CONS={A:"Awake and chatting normally",C:"Awake, but newly confused: does not know where they are",V:"Asleep; opens eyes and answers only when spoken to",P:"Responds only when pressure is applied to the nail bed",U:"No response to voice or pain",D:"Known dementia; confused as usual, no change today"};
+
+// ---------- scoring ----------
+function bandIdx(k,c){
+  const v=c[k];
+  if(k==="rr")return v>=25?0:v>=21?1:v>=12?2:v>=9?3:4;
+  if(k==="o2")return c.o2?1:0;
+  if(k==="sbp")return v>=220?0:v>=111?1:v>=101?2:v>=91?3:4;
+  if(k==="hr")return v>=131?0:v>=111?1:v>=91?2:v>=51?3:v>=41?4:5;
+  if(k==="cons")return {A:0,D:0,C:1,V:2,P:3,U:4}[v];
+  if(k==="temp")return v>=39.1?0:v>=38.1?1:v>=36.1?2:v>35?3:4;
+  if(k==="spo2"){
+    if(!c.s2)return v>=96?0:v>=94?1:v>=92?2:3;
+    if(c.o2){if(v>=97)return 0;if(v>=95)return 1;if(v>=93)return 2}
+    else if(v>=93)return 3;
+    return v>=88?4:v>=86?5:v>=84?6:7;
+  }
+}
+const bandsOf=(p,c,scale)=>p.k==="spo2"?(scale===2?p.s2:p.s1):p.b;
+function truth(c){
+  const sc={};P.forEach(p=>{const i=bandIdx(p.k,c);sc[p.k]={i,s:bandsOf(p,c,c.s2?2:1)[i][1]}});
+  const tot=Object.values(sc).reduce((a,x)=>a+x.s,0),three=Object.values(sc).some(x=>x.s===3);
+  const band=tot>=7?3:(tot>=5||three)?2:tot>0?1:0;
+  return {sc,tot,band,three};
+}
+
+// ---------- case generator ----------
+let seed=Date.now()%2147483647||7;
+const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const ri=(a,b)=>a+Math.floor(rnd()*(b-a+1));
+const pick=a=>a[Math.floor(rnd()*a.length)];
+const CTX=["day 1 after laparoscopic cholecystectomy","day 2 after thyroidectomy","day 3 after emergency laparotomy","day 1 after appendicectomy","admitted with acute pancreatitis","day 2 after neck dissection","day 1 after incisional hernia repair","admitted with small bowel obstruction","day 4 after bowel resection","admitted with cellulitis of the leg"];
+function lvl(sev){const p=[.08,.28,.48,.68][sev];if(rnd()>p)return 0;return rnd()<.55?1:rnd()<.65?2:3}
+function gen(){
+  const sev=pick([0,1,1,2,2,2,3,3]);
+  const c={age:ri(19,86),sex:rnd()<.5?"man":"woman",bed:ri(1,25),ctx:pick(CTX)};
+  let l=lvl(sev);c.rr=l===0?ri(12,20):l===1?ri(9,11):l===2?ri(21,24):(rnd()<.85?ri(25,34):ri(6,8));
+  c.o2=rnd()<[.05,.15,.35,.6][sev]?pick(sev>=3?["4 L/min nasal cannula","40% Venturi mask","15 L/min non-rebreather mask"]:["2 L/min nasal cannula","3 L/min nasal cannula","28% Venturi mask"]):"";
+  const r=rnd();c.s2=r<.12;c.copd=c.s2||r<.2;
+  l=lvl(sev);
+  if(c.s2)c.spo2=c.o2?[ri(88,92),ri(93,94),ri(95,96),ri(97,99)][l]:[pick([ri(88,92),ri(93,95)]),ri(86,87),ri(84,85),ri(80,83)][l];
+  else c.spo2=[ri(96,99),ri(94,95),ri(92,93),ri(86,91)][l];
+  l=lvl(sev);c.sbp=[ri(111,165),ri(101,110),ri(91,100),rnd()<.9?ri(78,90):ri(220,232)][l];c.dbp=Math.round(c.sbp*(.55+rnd()*.12));
+  l=lvl(sev);c.hr=l===0?ri(58,90):l===1?(rnd()<.85?ri(91,110):ri(41,50)):l===2?ri(111,130):(rnd()<.85?ri(131,148):ri(35,40));
+  l=lvl(sev);c.temp=+(l===0?36.2+rnd()*1.7:l===1?(rnd()<.7?38.1+rnd()*.9:35.2+rnd()*.8):l===2?39.1+rnd()*.7:34.4+rnd()*.6).toFixed(1);
+  c.cons=sev>=2&&rnd()<(sev===3?.35:.15)?pick(["C","C","C","V","P"]):(c.age>75&&rnd()<.25?"D":"A");
+  return c;
+}
+
+// ---------- teaching cases (from the nursing session) ----------
+const TEACH=[
+ {t:"Case 1",age:45,sex:"man",bed:7,ctx:"day 2 after thyroidectomy",rr:20,spo2:95,o2:"",sbp:108,dbp:66,hr:92,cons:"A",temp:37.8,story:"Comfortable, eating and walking to the bathroom. Routine 08:00 observations.",teach:"Three parameters scoring 1 is not alarming on its own. Watch the trend against earlier columns. 37.8 °C scores 0: the 0 band is 36.1 – 38.0."},
+ {t:"Case 2",age:72,sex:"woman",bed:12,ctx:"day 1 after parotidectomy",rr:18,spo2:97,o2:"",sbp:132,dbp:78,hr:76,cons:"C",temp:36.9,story:"At 02:00 she is trying to climb out of bed and does not know where she is. Yesterday evening she was fully oriented.",teach:"The total is only 3, but new confusion is a single parameter scoring 3, so this is an urgent response. New confusion can be the first sign of sepsis, low oxygen or bleeding."},
+ {t:"Case 3",age:58,sex:"man",bed:3,ctx:"day 3 after neck dissection",rr:22,spo2:94,o2:"",sbp:102,dbp:64,hr:104,cons:"A",temp:38.2,story:"Says he feels “not right”. The wound looks red. Alert and talking.",teach:"No single value looks dramatic, but together they add up to 6. Fever, fast breathing and a fast pulse with a red wound: think infection or sepsis."},
+ {t:"Case 4",age:61,sex:"woman",bed:19,ctx:"day 4 after major neck surgery",rr:26,spo2:92,o2:"4 L/min nasal cannula",sbp:94,dbp:58,hr:124,cons:"A",temp:38.6,story:"Became breathless overnight. The night nurse started oxygen at 4 L/min.",teach:"Oxygen adds 2 points even when saturations look acceptable. A patient who newly needs oxygen is deteriorating. Call the assistant registrar immediately and stay with her; nurses do not call ICU."},
+ {t:"Case 5a",age:70,sex:"man",bed:22,ctx:"day 2 after inguinal hernia repair",s2:true,copd:true,rr:18,spo2:90,o2:"",sbp:135,dbp:80,hr:84,cons:"A",temp:37.0,story:"08:00 observations. The Scale 2 box is ticked and signed by the doctor.",teach:"On Scale 2, 90% on air is at target and scores 0. On Scale 1 the same reading would score 3 and trigger an urgent call for a patient at his normal baseline."},
+ {t:"Case 5b",age:70,sex:"man",bed:22,ctx:"day 2 after inguinal hernia repair",s2:true,copd:true,rr:21,spo2:97,o2:"6 L/min nasal cannula",sbp:115,dbp:70,hr:95,cons:"A",temp:37.6,story:"17:00. Someone has turned his oxygen up to 6 L/min. Scale 2 box signed.",teach:"97% on oxygen scores 3 on Scale 2: too much oxygen is harmful for him (CO₂ retention). Total 8, emergency response."},
+ {t:"Case 6",age:50,sex:"woman",bed:9,ctx:"6 hours after thyroidectomy",rr:16,spo2:97,o2:"",sbp:124,dbp:76,hr:95,cons:"A",temp:37.1,story:"She says her neck feels tight and she is anxious. The dressing looks fuller than an hour ago.",teach:"The score is only 1, but clinical concern overrides the score. Neck swelling after thyroid surgery can be bleeding that threatens the airway: call the assistant registrar now."}
+];
+
+// ---------- state ----------
+let mode="rand",ti=0,cur,ans,checked=false;
+const st={done:0,full:0,streak:0,miss:{}};
+try{Object.assign(st,JSON.parse(localStorage.getItem("news2prac")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("news2prac",JSON.stringify(st))}catch(e){}};
+const $=id=>document.getElementById(id);
+const hard=()=>$("hard").checked;
+
+function load(c){
+  cur=c;ans={scale:1,total:null,band:null};P.forEach(p=>ans[p.k]=null);checked=false;
+  $("ptTitle").textContent=(c.t?c.t+" · ":"")+"Bed "+c.bed+", "+c.age+"-year-old "+c.sex;
+  $("ptCtx").textContent=c.ctx.charAt(0).toUpperCase()+c.ctx.slice(1)+".";
+  const pl=[];if(c.copd)pl.push("Known COPD");if(c.s2)pl.push("Confirmed hypercapnic respiratory failure");if(c.cons==="D")pl.push("Known dementia");
+  $("pills").innerHTML=pl.map(x=>"<span>"+x+"</span>").join("");
+  const rows=[["Resp. rate",c.rr+" /min"],["SpO₂",c.spo2+"%"],["Oxygen",c.o2||"None (room air)"],["Blood pressure",c.sbp+"/"+c.dbp+" mmHg"],["Pulse",c.hr+" /min"],["Conscious level",CONS[c.cons]],["Temperature",c.temp.toFixed(1)+" °C"]];
+  $("obs").innerHTML=rows.map(r=>"<dt>"+r[0]+"</dt><dd>"+r[1]+"</dd>").join("");
+  const f=$("flag");f.className="flag"+(c.s2?" on":"");
+  f.innerHTML=c.s2?"<i>✓</i><span>SpO₂ Scale 2 box on the chart: ticked and signed by the doctor (target 88–92%)</span>":"<i></i><span>SpO₂ Scale 2 box on the chart: blank (not prescribed)</span>";
+  $("story").textContent=c.story||"";
+  $("total").value="";$("fb").innerHTML="";
+  document.querySelectorAll("#bands button").forEach(b=>{b.setAttribute("aria-pressed","false");b.classList.remove("right")});
+  $("check").disabled=false;
+  draw();
+}
+function draw(){
+  const T=checked?truth(cur):null;
+  $("grid").innerHTML=P.map(p=>{
+    const opts=bandsOf(p,cur,ans.scale);let html="";
+    if(p.k==="spo2")html+='<div class="scale" role="group" aria-label="SpO2 scale">'+[1,2].map(n=>'<button class="btn sec" data-scale="'+n+'" aria-pressed="'+(ans.scale===n)+'">Scale '+n+'</button>').join("")+"</div>";
+    if(hard())html+='<div class="ch">'+[0,1,2,3].map(s=>'<button data-k="'+p.k+'" data-v="'+s+'" data-s="'+s+'" aria-pressed="'+(ans[p.k]===s)+'"'+(T&&T.sc[p.k].s===s?' class="right"':'')+'>'+s+"</button>").join("")+"</div>";
+    else html+='<div class="ch">'+opts.map((o,i)=>'<button data-k="'+p.k+'" data-v="'+i+'" data-s="'+o[1]+'" aria-pressed="'+(ans[p.k]===i)+'"'+(T&&T.sc[p.k].i===i&&(p.k!=="spo2"||ans.scale===(cur.s2?2:1))?' class="right"':'')+'>'+o[0]+"</button>").join("")+"</div>";
+    let m="";if(T){const ok=isRight(p,T);m='<div class="mark '+(ok?"ok":"no")+'" aria-label="'+(ok?"correct":"wrong")+'">'+(ok?"✓":"✗")+"</div>"}else m="<div></div>";
+    return '<div class="row"><div class="lab">'+p.lab+(p.u?"<small>"+p.u+"</small>":"")+"</div><div>"+html+"</div>"+m+"</div>";
+  }).join("");
+}
+function isRight(p,T){
+  if(ans[p.k]===null)return false;
+  if(hard())return ans[p.k]===T.sc[p.k].s&&(p.k!=="spo2"||ans.scale===(cur.s2?2:1));
+  if(p.k==="spo2"&&ans.scale!==(cur.s2?2:1))return false;
+  return ans[p.k]===T.sc[p.k].i;
+}
+function check(){
+  if(checked)return;
+  checked=true;const T=truth(cur);ans.total=$("total").value===""?null:+$("total").value;
+  const wrong=P.filter(p=>!isRight(p,T));
+  const totOk=ans.total===T.tot,bandOk=ans.band===T.band,all=!wrong.length&&totOk&&bandOk;
+  st.done++;if(all){st.full++;st.streak++}else st.streak=0;
+  wrong.forEach(p=>st.miss[p.lab]=(st.miss[p.lab]||0)+1);save();tally();draw();
+  document.querySelectorAll("#bands button").forEach(b=>{if(+b.dataset.b===T.band)b.classList.add("right")});
+  const why=wrong.map(p=>{
+    const sc=T.sc[p.k],o=bandsOf(p,cur,cur.s2?2:1)[sc.i];
+    let extra=p.k==="spo2"&&ans.scale!==(cur.s2?2:1)?" Use Scale "+(cur.s2?"2: the Scale 2 box is signed.":"1: the Scale 2 box is blank"+(cur.copd?", so COPD alone does not change the scale.":"."))+"":"";
+    if(p.k==="sbp")extra+=" Score the systolic value only.";
+    if(p.k==="cons"&&cur.cons==="D")extra+=" Long-standing confusion is the patient's baseline: score Alert.";
+    return "<li><b>"+p.lab+"</b>: "+(p.k==="o2"?(cur.o2?"on oxygen":"on air"):p.k==="cons"?CONS[cur.cons].split(":")[0]:p.k==="temp"?cur.temp.toFixed(1)+" °C":cur[p.k]+(p.u?(p.u==="%"?"":" ")+p.u:""))+" falls in “"+o[0]+"”, which scores "+sc.s+"."+extra+"</li>";
+  }).join("");
+  const pr=PROTO[T.band];
+  const steps=pr.steps.length>1?"<ol>"+pr.steps.map(s=>"<li>"+s+"</li>").join("")+"</ol>":" "+pr.steps[0];
+  $("fb").innerHTML='<div class="res"><div class="big b'+T.band+'">'+T.tot+'</div><div><h3>'+(all?"All correct.":"Correct total "+T.tot+": "+BANDS[T.band]+".")+"</h3>"+
+   (all?"":"<div>Your total: "+(ans.total===null?"not entered":ans.total)+(totOk?" ✓":" ✗")+" · Your response: "+(ans.band===null?"not chosen":BANDS[ans.band])+(bandOk?" ✓":" ✗")+"</div>")+
+   (T.three&&T.tot<7?"<div style='margin-top:6px'>A single parameter scores 3, so the response is at least urgent.</div>":"")+
+   (wrong.length?"<ul>"+why+"</ul>":"")+
+   '<div class="proto"><b>'+BANDS[T.band]+"</b> · Observations: "+pr.mon+".<br>"+pr.who+(pr.steps.length>1?steps:"."+steps)+"</div>"+
+   (cur.teach?'<div class="teach"><b>Teaching point.</b> '+cur.teach+"</div>":"")+"</div></div>";
+  $("check").disabled=true;
+}
+function tally(){
+  $("tDone").textContent=st.done;$("tPct").textContent=st.done?Math.round(100*st.full/st.done)+"%":"–";$("tStreak").textContent=st.streak;
+  const m=Object.entries(st.miss).sort((a,b)=>b[1]-a[1])[0];$("tMiss").textContent=m?m[0]:"–";
+}
+function next(){if(mode==="rand")load(gen());else{ti=(ti+1)%TEACH.length;load(TEACH[ti])}}
+function setMode(m){mode=m;$("mRand").setAttribute("aria-pressed",m==="rand");$("mTeach").setAttribute("aria-pressed",m==="teach");ti=0;load(m==="rand"?gen():TEACH[0]);$("next").textContent=m==="rand"?"Next patient":"Next case"}
+
+$("grid").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b||checked)return;
+  if(b.dataset.scale){ans.scale=+b.dataset.scale;ans.spo2=null;draw();return}
+  ans[b.dataset.k]=+b.dataset.v;draw();
+});
+$("bands").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||checked)return;ans.band=+b.dataset.b;document.querySelectorAll("#bands button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+$("check").addEventListener("click",check);
+$("next").addEventListener("click",next);
+$("hard").addEventListener("change",()=>{P.forEach(p=>ans[p.k]=null);draw()});
+$("mRand").addEventListener("click",()=>setMode("rand"));
+$("mTeach").addEventListener("click",()=>setMode("teach"));
+$("escBody").innerHTML=PROTO.map((p,i)=>'<tr><td class="'+(i?"c"+i:"")+'">'+["0","1 – 4","5 – 6, or 3 in any single parameter","7 or more"][i]+"</td><td>"+p.mon+"</td><td>"+(i>1?p.who+".<ol>"+p.steps.map(s=>"<li>"+s+"</li>").join("")+"</ol>":p.who+": "+p.steps[0])+"</td></tr>").join("");
+tally();load(gen());
+}
+</script>
+</body>
+</html>
